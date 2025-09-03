@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <nav class="sidebar">
+                <div class="sidebar-profile">
+                    <img src="<%= user.avatar || '/images/default-avatar.png' %>" alt="<%= user.username %>">
+                    <h6><%= user.username %></h6>
+                    <p>@<%= user.username %></p>
+                </div>
+                
+                <ul>
+                    <li><a href="/dashboard"><i class="fas fa-home"></i><span>Home</span></a></li>
+                    <li><a href="/posts"><i class="fas fa-newspaper"></i><span>Posts</span></a></li>
+                    <li><a href="/messages"><i class="fas fa-envelope"></i><span>Messages</span></a></li>
+                    <li><a href="/notifications" class="active"><i class="fas fa-bell"></i><span>Notifications</span></a></li>
+                    <% if (user.is_private) { %>
+                    <li><a href="/requests"><i class="fas fa-user-plus"></i><span>Requests</span></a></li>
+                    <% } %>
+                    <li><a href="/profile"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li><a href="/settings"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </div>
+        
+        <div class="col-md-9">
+            <h2>Notifications</h2>
+            <div id="notifications-list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadNotifications() {
+        const response = await fetch('/api/notifications');
+        const data = await response.json();
+        
+        const list = document.getElementById('notifications-list');
+        
+        if (data.notifications.length === 0) {
+            list.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-bell mb-3" style="font-size: 3rem; color: #ddd;"></i>
+                    <h5>No notifications</h5>
+                    <p class="text-muted">When you have notifications, they will appear here.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        list.innerHTML = data.notifications.map(n => `
+            <div class="notification-item ${!n.is_read ? 'unread' : ''}">
+                <img src="${n.avatar || '/images/default-avatar.png'}" class="notification-avatar">
+                <div class="notification-content">
+                    <strong>${n.username}</strong> ${getNotificationText(n.type)}
+                    <div class="text-muted small">${new Date(n.created_at).toLocaleDateString()}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function getNotificationText(type) {
+        switch(type) {
+            case 'like': return 'liked your post';
+            case 'comment': return 'commented on your post';
+            case 'follow': return 'started following you';
+            default: return 'interacted with you';
+        }
+    }
+
+    loadNotifications();
+</script>
+</body>
+</html>

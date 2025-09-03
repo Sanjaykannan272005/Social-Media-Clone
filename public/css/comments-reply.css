@@ -1,0 +1,165 @@
+/* Instagram-like Comment Styles */
+.comment {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 8px 0;
+}
+
+.comment.reply {
+    margin-left: 40px;
+}
+
+.comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.comment-info {
+    flex: 1;
+}
+
+.comment-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.comment-username {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.comment-time {
+    color: #8e8e8e;
+    font-size: 12px;
+}
+
+.comment-content {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.reply-indicator {
+    color: #1da1f2;
+    font-weight: 500;
+    margin-right: 4px;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
+}
+
+.reply-btn {
+    color: #8e8e8e;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    text-transform: none;
+    display: inline-block;
+}
+
+.reply-btn:hover {
+    color: #262626;
+    text-decoration: underline;
+}
+
+.delete-comment {
+    background: none;
+    border: none;
+    color: #8e8e8e;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.delete-comment:hover {
+    color: #ed4956;
+}
+
+.comment-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.reply-info {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    color: #657786;
+    font-size: 0.9em;
+}
+
+.cancel-reply {
+    background: none;
+    border: none;
+    color: #1da1f2;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.textarea-container {
+    position: relative;
+    flex: 1;
+}
+
+.mention-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.mention-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.mention-item:hover {
+    background-color: #f7f9fa;
+}
+
+.mention-item img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+}
+
+.mention-item span {
+    font-weight: 500;
+    color: #1da1f2;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .mention-dropdown {
+        background: #192734;
+        border-color: #38444d;
+    }
+    
+    .mention-item:hover {
+        background-color: #253341;
+    }
+}

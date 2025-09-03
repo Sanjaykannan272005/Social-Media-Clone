@@ -1,0 +1,246 @@
+<div class="comments-section" id="comments-<%= post.id %>">
+    <div class="comments-header">
+      <h4>Comments (<%= post.comment_count %>)</h4>
+      <button class="toggle-comments" data-postid="<%= post.id %>">
+        <i class="fas fa-comments"></i> View Comments
+      </button>
+    </div>
+    
+    <div class="comments-list" id="comments-list-<%= post.id %>" style="display: none;">
+      <% if (post.comments && post.comments.length > 0) { %>
+        <% post.comments.forEach(comment => { %>
+          <div class="comment <%= comment.parent_id ? 'reply' : '' %>" id="comment-<%= comment.id %>">
+            <div class="comment-header">
+              <img src="<%= comment.avatar || '/images/default-avatar.png' %>" 
+                   alt="<%= comment.username %>" 
+                   class="comment-avatar">
+              <div class="comment-info">
+                <div class="comment-user">
+                  <span class="comment-username"><%= comment.username %></span>
+                  <span class="comment-time"><%= new Date(comment.created_at).toLocaleString() %></span>
+                  <% if (user && user.id === comment.user_id) { %>
+                    <button class="delete-comment" 
+                            data-commentid="<%= comment.id %>" 
+                            data-postid="<%= post.id %>">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  <% } %>
+                </div>
+                <div class="comment-content">
+                  <% if (comment.reply_to_username) { %>
+                    <span class="reply-indicator">@<%= comment.reply_to_username %></span>
+                  <% } %>
+                  <%= comment.content %>
+                </div>
+                <% if (user) { %>
+                <div class="comment-actions">
+                  <span class="reply-btn" data-commentid="<%= comment.id %>" data-username="<%= comment.username %>">Reply</span>
+                </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <p class="no-comments">No comments yet. Be the first to comment!</p>
+      <% } %>
+    </div>
+    
+    <% if (user) { %>
+      <form class="comment-form" data-postid="<%= post.id %>">
+        <div class="comment-input">
+          <img src="<%= user.avatar || '/images/default-avatar.png' %>" alt="<%= user.username %>">
+          <div class="textarea-container">
+            <textarea placeholder="Write a comment..." required></textarea>
+            <div class="mention-dropdown" style="display: none;"></div>
+          </div>
+        </div>
+        <div class="comment-form-actions">
+          <div class="reply-info" style="display: none;">
+            <span>Replying to <strong class="reply-username"></strong></span>
+            <button type="button" class="cancel-reply">Cancel</button>
+          </div>
+          <button type="submit">Post Comment</button>
+        </div>
+        <input type="hidden" name="parentId" value="">
+        <input type="hidden" name="mentionedUsers" value="">
+      </form>
+    <% } %>
+  </div>
+  
+  <script>
+    let mentionedUsers = [];
+    let currentReplyTo = null;
+    
+    // Toggle comments visibility
+    document.querySelectorAll('.toggle-comments').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const postId = this.dataset.postid;
+        const commentsList = document.getElementById(`comments-list-${postId}`);
+        
+        if (commentsList.style.display === 'none' && !commentsList.dataset.loaded) {
+          try {
+            const response = await fetch(`/api/comments/${postId}`);
+            const comments = await response.json();
+            updateCommentsList(postId, comments);
+            commentsList.dataset.loaded = true;
+          } catch (err) {
+            console.error('Error loading comments:', err);
+          }
+        }
+        
+        commentsList.style.display = commentsList.style.display === 'none' ? 'block' : 'none';
+        this.innerHTML = commentsList.style.display === 'none' 
+          ? '<i class="fas fa-comments"></i> View Comments' 
+          : '<i class="fas fa-times"></i> Hide Comments';
+      });
+    });
+    
+    // Reply functionality
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.reply-btn')) {
+        const btn = e.target.closest('.reply-btn');
+        const commentId = btn.dataset.commentid;
+        const username = btn.dataset.username;
+        const form = btn.closest('.comments-section').querySelector('.comment-form');
+        const textarea = form.querySelector('textarea');
+        const replyInfo = form.querySelector('.reply-info');
+        const replyUsername = form.querySelector('.reply-username');
+        const parentIdInput = form.querySelector('input[name="parentId"]');
+        
+        currentReplyTo = { id: commentId, username };
+        parentIdInput.value = commentId;
+        replyUsername.textContent = username;
+        replyInfo.style.display = 'flex';
+        textarea.placeholder = `Reply to ${username}...`;
+        textarea.focus();
+      }
+      
+      if (e.target.closest('.cancel-reply')) {
+        const form = e.target.closest('.comment-form');
+        cancelReply(form);
+      }
+    });
+    
+    function cancelReply(form) {
+      currentReplyTo = null;
+      form.querySelector('input[name="parentId"]').value = '';
+      form.querySelector('.reply-info').style.display = 'none';
+      form.querySelector('textarea').placeholder = 'Write a comment...';
+    }
+    
+    // Mention functionality
+    document.addEventListener('input', async function(e) {
+      if (e.target.matches('.comment-form textarea')) {
+        const textarea = e.target;
+        const text = textarea.value;
+        const cursorPos = textarea.selectionStart;
+        const textBeforeCursor = text.substring(0, cursorPos);
+        const mentionMatch = textBeforeCursor.match(/@(\w*)$/);
+        
+        if (mentionMatch) {
+          const query = mentionMatch[1];
+          if (query.length >= 1) {
+            try {
+              const response = await fetch(`/api/comments/search/users?query=${query}`);
+              const users = await response.json();
+              showMentionDropdown(textarea, users, mentionMatch.index);
+            } catch (err) {
+              console.error('Error searching users:', err);
+            }
+          }
+        } else {
+          hideMentionDropdown(textarea);
+        }
+      }
+    });
+    
+    function showMentionDropdown(textarea, users, mentionStart) {
+      const dropdown = textarea.parentElement.querySelector('.mention-dropdown');
+      dropdown.innerHTML = '';
+      
+      if (users.length === 0) {
+        dropdown.style.display = 'none';
+        return;
+      }
+      
+      users.forEach(user => {
+        const item = document.createElement('div');
+        item.className = 'mention-item';
+        item.innerHTML = `
+          <img src="${user.avatar || '/images/default-avatar.png'}" alt="${user.username}">
+          <span>@${user.username}</span>
+        `;
+        item.addEventListener('click', () => selectMention(textarea, user, mentionStart));
+        dropdown.appendChild(item);
+      });
+      
+      dropdown.style.display = 'block';
+    }
+    
+    function selectMention(textarea, user, mentionStart) {
+      const text = textarea.value;
+      const cursorPos = textarea.selectionStart;
+      const textBeforeCursor = text.substring(0, cursorPos);
+      const textAfterCursor = text.substring(cursorPos);
+      const mentionText = `@${user.username} `;
+      
+      const newText = text.substring(0, mentionStart) + mentionText + textAfterCursor;
+      textarea.value = newText;
+      textarea.setSelectionRange(mentionStart + mentionText.length, mentionStart + mentionText.length);
+      
+      if (!mentionedUsers.find(u => u.id === user.id)) {
+        mentionedUsers.push(user);
+      }
+      
+      hideMentionDropdown(textarea);
+      textarea.focus();
+    }
+    
+    function hideMentionDropdown(textarea) {
+      textarea.parentElement.querySelector('.mention-dropdown').style.display = 'none';
+    }
+    
+    // Update comment form submission
+    document.addEventListener('submit', async function(e) {
+      if (e.target.matches('.comment-form')) {
+        e.preventDefault();
+        const form = e.target;
+        const textarea = form.querySelector('textarea');
+        const content = textarea.value.trim();
+        const postId = form.dataset.postid;
+        const parentId = form.querySelector('input[name="parentId"]').value;
+        
+        if (!content) return;
+        
+        try {
+          const response = await fetch('/api/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              content,
+              postId,
+              parentId: parentId || null,
+              mentionedUsers: mentionedUsers.map(u => u.id)
+            })
+          });
+          
+          if (response.ok) {
+            textarea.value = '';
+            mentionedUsers = [];
+            cancelReply(form);
+            // Reload comments
+            const commentsList = document.getElementById(`comments-list-${postId}`);
+            commentsList.dataset.loaded = false;
+            if (commentsList.style.display !== 'none') {
+              const commentsResponse = await fetch(`/api/comments/${postId}`);
+              const comments = await commentsResponse.json();
+              updateCommentsList(postId, comments);
+            }
+          }
+        } catch (err) {
+          console.error('Error posting comment:', err);
+        }
+      }
+    });
+  </script>

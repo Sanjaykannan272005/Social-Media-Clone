@@ -1,0 +1,133 @@
+/* Enhanced Left Sidebar Design */
+.sidebar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  margin-bottom: 8px;
+}
+
+.sidebar a {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+}
+
+.sidebar a:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  transform: translateX(5px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar a.active {
+  background: rgba(255, 255, 255, 0.25);
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar i {
+  margin-right: 12px;
+  font-size: 18px;
+  width: 20px;
+  text-align: center;
+}
+
+.sidebar span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Profile section in sidebar */
+.sidebar-profile {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.sidebar-profile img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  margin-bottom: 10px;
+}
+
+.sidebar-profile h6 {
+  color: white;
+  margin: 0;
+  font-weight: 600;
+}
+
+.sidebar-profile p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  margin: 5px 0 0 0;
+}
+
+/* Quick actions */
+.quick-actions {
+  margin-top: 20px;
+}
+
+.quick-action-btn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.quick-action-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 992px) {
+  .sidebar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    width: 60px;
+    padding: 15px 5px;
+  }
+  
+  .sidebar span {
+    display: none;
+  }
+  
+  .sidebar-profile, .quick-actions {
+    display: none;
+  }
+  
+  .sidebar a {
+    justify-content: center;
+    padding: 10px;
+  }
+  
+  .sidebar i {
+    margin: 0;
+  }
+}

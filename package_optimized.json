@@ -1,0 +1,28 @@
+{
+  "name": "social-app-optimized",
+  "version": "1.0.0",
+  "description": "Optimized social media application",
+  "main": "server_optimized.js",
+  "scripts": {
+    "start": "node server_optimized.js",
+    "dev": "nodemon server_optimized.js",
+    "prod": "NODE_ENV=production node server_optimized.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "connect-flash": "^0.1.1",
+    "dotenv": "^16.0.3",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "helmet": "^7.0.0",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.10.0",
+    "sharp": "^0.32.1",
+    "socket.io": "^4.6.1"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  }
+}
